@@ -6,3 +6,16 @@ All notable changes to `empire-pack-bof-yaxser` are documented here, in the
 option, major for a removed or renamed module or a removed option.
 
 ## [Unreleased]
+
+## [1.0.0]
+
+### Added
+
+- `bof_lateral_movement_dcom_shellwindows` — DCOM ShellWindows lateral movement BOF
+  (Yaxser/CobaltStrike-BOF `DCOM Lateral Movement/`, pinned at
+  `8a2b2f02d245d99306a2e15de9d520ef143883ff`). x86 and x64. Empire launcher
+  payload or raw Command/Parameters; CurrentToken / Manual / CredID auth.
+- `bof_persistence_wmi_event_subscription` — WMI Event Subscription fileless
+  persistence BOF (Yaxser/CobaltStrike-BOF `WMI Lateral Movement/EventSub`,
+  pinned at `8a2b2f02d245d99306a2e15de9d520ef143883ff`). x86 and x64. Target
+  pre-wrapped to `\\<host>\ROOT\SUBSCRIPTION`; current-token or explicit creds.

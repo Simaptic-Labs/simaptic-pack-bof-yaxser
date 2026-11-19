@@ -1,0 +1,15 @@
+NOTICE for src/dcom_shellwindows/
+
+The upstream repository does not include a LICENSE file. The vendored
+copy is redistributed here with attribution as part of an Empire
+module pack.
+
+- Upstream: https://github.com/Yaxser/CobaltStrike-BOF
+- Commit: 8a2b2f02d245d99306a2e15de9d520ef143883ff
+- Path: DCOM Lateral Movement
+- Author: Yaxser
+
+The vendored tree also includes a ``beacon.h`` copied from the same
+upstream repository's ``WMI Lateral Movement/`` directory (same
+commit) so the DCOM source compiles in isolation. Its ``differs``
+entry below records this.

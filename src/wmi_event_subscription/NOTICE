@@ -1,0 +1,10 @@
+NOTICE for src/wmi_event_subscription/
+
+The upstream repository does not include a LICENSE file. The vendored
+copy is redistributed here with attribution as part of an Empire
+module pack.
+
+- Upstream: https://github.com/Yaxser/CobaltStrike-BOF
+- Commit: 8a2b2f02d245d99306a2e15de9d520ef143883ff
+- Path: WMI Lateral Movement
+- Author: Yaxser

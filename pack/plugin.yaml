@@ -1,0 +1,10 @@
+authors:
+- handle: '@BCSecurity'
+  link: https://bc-security.org
+  name: BC Security
+description: Yaxser BOF modules (CobaltStrike-BOF)
+module_source_dir: module_source
+modules_dir: modules
+name: bof-yaxser
+plugin_api: 1
+version: 0.0.0

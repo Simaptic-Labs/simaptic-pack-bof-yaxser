@@ -71,15 +71,24 @@ def _resolve_credentials(main_menu, params) -> tuple[str, str, str, int]:
     if mode == "CredID":
         cred_id = params.get("CredID", "")
         if cred_id:
+            # Read fields inside the session: SessionLocal's sessionmaker
+            # uses expire_on_commit=True (SQLAlchemy default), so `cred`
+            # would be expired and attribute access detached once the
+            # `with` block exits.
             with SessionLocal() as db:
                 cred = main_menu.credentialsv2.get_by_id(db, cred_id)
-            if cred:
+                if cred is None:
+                    raise ModuleValidationException(f"Invalid CredID: {cred_id}")
                 return (
                     cred.domain or "",
                     cred.username or "",
                     cred.password or "",
                     0,
                 )
+        # cred_id is empty — Empire core's option_util rejects this at task
+        # time because CredID is required: true with depends_on == CredID.
+        # Fall through only for the pack-generation CI, which calls
+        # generate() with the raw defaults.
         return "", "", "", 0
     # CurrentToken, and any unknown mode (defensive): empty identity, current token.
     return "", "", "", 1

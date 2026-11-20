@@ -19,12 +19,15 @@ class Module:
         bof_file = module.bof.x86 if arch == "x86" else module.bof.x64
         bof_data = base64.b64encode(context.read_source_bytes(bof_file)).decode()
 
-        target = params.get("Target", "")
+        target = params.get("Target", "").strip()
         # The EventSub BOF passes its first argument straight to IWbemLocator::
         # ConnectServer, which expects a full WMI namespace path like
         # \\<host>\ROOT\SUBSCRIPTION (Yaxser's aggressor.cna does the same
-        # pre-wrap).
-        namespace = f"\\\\{target}\\ROOT\\SUBSCRIPTION" if target else ""
+        # pre-wrap). Strip any leading backslashes an operator paste might
+        # carry (e.g. "\\host" or "\\host\\ROOT\\SUBSCRIPTION") so a
+        # pre-wrapped input does not become a doubly-wrapped namespace.
+        host = target.lstrip("\\").split("\\", 1)[0]
+        namespace = f"\\\\{host}\\ROOT\\SUBSCRIPTION" if host else ""
 
         vbscript = params.get("VBScript", "")
 

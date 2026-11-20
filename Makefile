@@ -36,7 +36,7 @@ wmi_event_subscription:
 		-c src/wmi_event_subscription/WMI-EventSub.cpp -w
 
 clean:
-	find $(OUTBASE) -name '*.o' -delete
+	@if [ -d $(OUTBASE) ]; then find $(OUTBASE) -name '*.o' -delete; fi
 	@echo "Cleaned."
 
 list:

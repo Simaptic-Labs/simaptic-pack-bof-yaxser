@@ -42,14 +42,23 @@ def _resolve_payload(main_menu, params) -> str | None:
 def _resolve_credentials(main_menu, params) -> tuple[str, str, str, int]:
     """Map the Credentials toggle to (domain, username, password, is_current).
 
-    CurrentToken -> run as the current beacon token; is_current=0 so the BOF
-                    leaves the COAUTHIDENTITY empty and COM falls back to the
-                    caller's context.
-    Manual       -> explicit Domain/Username/Password; is_current=1.
-    CredID       -> pull domain/username/password from the credential store;
-                    is_current=1. Empty or unknown CredID yields empty strings
-                    (Empire core enforces ``required`` at task time, so this
-                    only happens in pack-generation tests).
+    The DCOM BOF's convention (BOF-IShellWindows-DCOM.c line 116) is the
+    opposite of Yaxser's EventSub BOF: ``isCurrent == 0`` is the branch that
+    populates the COAUTHIDENTITY with the supplied creds; non-zero leaves it
+    NULL and CoCreateInstanceEx falls back to the current proxy identity
+    (the beacon's token). PR 1508's shared ``resolve_credentials`` helper
+    standardised on EventSub's convention, which is backwards for DCOM; this
+    port uses the DCOM convention directly.
+
+    CurrentToken -> is_current=1 (COAUTHIDENTITY stays NULL, COM uses the
+                    beacon's current token).
+    Manual       -> is_current=0 (explicit Domain/Username/Password are
+                    packed into the COAUTHIDENTITY).
+    CredID       -> is_current=0 (credentials pulled from the store are
+                    packed into the COAUTHIDENTITY). Empty or unknown CredID
+                    yields empty strings (Empire core enforces ``required``
+                    at task time, so this only happens in pack-generation
+                    tests).
     """
     mode = params.get("Credentials", "CurrentToken")
     if mode == "Manual":
@@ -57,7 +66,7 @@ def _resolve_credentials(main_menu, params) -> tuple[str, str, str, int]:
             params.get("Domain", ""),
             params.get("Username", ""),
             params.get("Password", ""),
-            1,
+            0,
         )
     if mode == "CredID":
         cred_id = params.get("CredID", "")
@@ -69,11 +78,11 @@ def _resolve_credentials(main_menu, params) -> tuple[str, str, str, int]:
                     cred.domain or "",
                     cred.username or "",
                     cred.password or "",
-                    1,
+                    0,
                 )
-        return "", "", "", 1
+        return "", "", "", 0
     # CurrentToken, and any unknown mode (defensive): empty identity, current token.
-    return "", "", "", 0
+    return "", "", "", 1
 
 
 class Module:

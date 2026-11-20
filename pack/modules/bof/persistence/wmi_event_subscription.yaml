@@ -8,10 +8,13 @@ description: |
   for fileless persistence (T1546.003). The VBScript payload executes when the event
   fires. Runs in-process, avoiding the PowerShell/AMSI surface that
   powershell/persistence/elevated/wmi uses. Admin is required on the target host (not
-  in the beacon). Set IsCurrent to 0 to run under the beacon's current token (leave
-  Domain/Username/Password blank); set to 1 to authenticate as the supplied
-  Domain/Username/Password. VBScript is the payload body (e.g.
+  in the beacon). VBScript is the payload body (e.g.
   CreateObject("WScript.Shell").Run "cmd.exe /c ...").
+
+  The BOF always runs under the beacon's current token: upstream
+  WMI-EventSub.cpp builds a COAUTHIDENTITY but never passes it to
+  IWbemLocator::ConnectServer or CoSetProxyBlanket, so explicit credential
+  options would have no effect and are not exposed.
 software: ''
 tactics: [TA0003]
 techniques: [T1546.003]
@@ -44,36 +47,6 @@ options:
       CreateObject("WScript.Shell").Run "cmd.exe /c whoami").
     required: true
     value: ''
-  - name: IsCurrent
-    description: Run under the beacon's current token (0) or supply explicit
-      credentials via Domain/Username/Password (1).
-    required: true
-    value: '0'
-    strict: true
-    suggested_values:
-      - '0'
-      - '1'
-  - name: Domain
-    description: Domain for authentication. Leave blank when IsCurrent is 0.
-    required: false
-    value: ''
-    depends_on:
-      - name: IsCurrent
-        values: ['1']
-  - name: Username
-    description: Username for authentication. Leave blank when IsCurrent is 0.
-    required: false
-    value: ''
-    depends_on:
-      - name: IsCurrent
-        values: ['1']
-  - name: Password
-    description: Password for authentication. Leave blank when IsCurrent is 0.
-    required: false
-    value: ''
-    depends_on:
-      - name: IsCurrent
-        values: ['1']
 advanced:
   custom_generate: true
 bof:

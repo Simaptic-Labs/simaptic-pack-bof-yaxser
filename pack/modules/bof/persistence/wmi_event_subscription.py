@@ -27,22 +27,16 @@ class Module:
         namespace = f"\\\\{target}\\ROOT\\SUBSCRIPTION" if target else ""
 
         vbscript = params.get("VBScript", "")
-        is_current = int(params.get("IsCurrent", "0") or "0")
-        # IsCurrent semantics follow WMI-EventSub.cpp / aggressor.cna:
-        #   0 -> COAUTHIDENTITY is NULL, COM uses the current token.
-        #   1 -> explicit Domain/Username/Password are passed.
-        if is_current == 1:
-            domain = params.get("Domain", "")
-            username = params.get("Username", "")
-            password = params.get("Password", "")
-        else:
-            domain = username = password = ""
 
-        # BOF arg order: Target (namespace), Domain, Username, Password, VBScript,
-        # IsCurrent. format_string 'ZZZZZi' = 5 wide (UTF-16LE) strings + 1 int.
+        # format_string 'ZZZZZi' = Target (namespace), Domain, Username,
+        # Password, VBScript, IsCurrent. The upstream BOF reads Domain/
+        # Username/Password/IsCurrent but never passes the resulting
+        # COAUTHIDENTITY to ConnectServer or CoSetProxyBlanket, so those
+        # slots have no effect; they are packed as empty strings and 0 to
+        # keep the on-wire layout the BOF expects.
         hex_data = process_arguments(
             module.bof.format_string,
-            [namespace, domain, username, password, vbscript, is_current],
+            [namespace, "", "", "", vbscript, 0],
         )
 
         output = context.main_menu.modulesv2.format_bof_output(

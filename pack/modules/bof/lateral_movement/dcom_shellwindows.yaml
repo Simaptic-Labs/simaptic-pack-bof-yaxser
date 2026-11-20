@@ -1,0 +1,170 @@
+name: dcom_shellwindows
+authors:
+  - name: Yaxser
+    handle: '@Yaxser'
+    link: https://github.com/Yaxser/CobaltStrike-BOF
+description: |
+  Beacon Object File (BOF) that executes a command on a remote host via the DCOM
+  ShellWindows interface (T1021.003). Runs in-process, avoiding the PowerShell/AMSI
+  surface that invoke_dcom uses. Set Payload to Empire to generate and run a stager
+  launcher for the chosen Listener, or Manual to run a raw Command/Parameters. Set
+  Credentials to CurrentToken, Manual, or CredID for the authentication context.
+software: ''
+tactics: [TA0008]
+techniques: [T1021.003]
+background: false
+output_extension:
+needs_admin: false
+opsec_safe: false
+language: bof
+min_language_version: ''
+comments:
+  - https://github.com/Yaxser/CobaltStrike-BOF
+  - Pinned SHA 8a2b2f02d245d99306a2e15de9d520ef143883ff
+options:
+  - name: Architecture
+    description: Architecture of the beacon_funcs.o to use (x64 or x86).
+    required: true
+    value: x64
+    strict: true
+    suggested_values:
+      - x64
+      - x86
+  - name: Target
+    description: IP address or hostname of the remote target.
+    required: true
+    value: ''
+  - name: Payload
+    description: Empire generates a stager launcher for the chosen Listener; Manual
+      runs the raw Command/Parameters.
+    required: true
+    value: Empire
+    strict: true
+    suggested_values:
+      - Empire
+      - Manual
+  - name: Listener
+    description: Listener to generate the Empire launcher from.
+    required: true
+    value: ''
+    depends_on:
+      - name: Payload
+        values: ['Empire']
+  - name: Language
+    description: Language of the stager to generate. PowerShell only; the BOF
+      reaches the remote via DCOM ShellExecute, which cannot run a csharp or
+      ironpython launcher blob.
+    required: false
+    value: powershell
+    strict: true
+    suggested_values:
+      - powershell
+    depends_on:
+      - name: Payload
+        values: ['Empire']
+  - name: Command
+    description: Command to execute on the remote host (e.g. cmd.exe).
+    required: true
+    value: ''
+    depends_on:
+      - name: Payload
+        values: ['Manual']
+  - name: Parameters
+    description: Parameters to pass to the command (e.g. /c whoami). Leave blank
+      for none.
+    required: false
+    value: ''
+    depends_on:
+      - name: Payload
+        values: ['Manual']
+  - name: Obfuscate
+    description: Obfuscate the launcher PowerShell code (Empire payload only).
+    required: false
+    value: false
+    depends_on:
+      - name: Payload
+        values: ['Empire']
+  - name: ObfuscateCommand
+    description: The Invoke-Obfuscation command to use.
+    required: false
+    value: Token\All\1
+    depends_on:
+      - name: Obfuscate
+        values: ['True']
+  - name: Bypasses
+    description: Space-separated list of bypasses to prepend to the launcher.
+    required: false
+    value: ''
+    depends_on:
+      - name: Payload
+        values: ['Empire']
+  - name: UserAgent
+    description: User-agent string for the staging request (default, none, or other).
+    required: false
+    value: default
+    depends_on:
+      - name: Payload
+        values: ['Empire']
+  - name: Proxy
+    description: Proxy to use for the staging request (default, none, or other).
+    required: false
+    value: default
+    depends_on:
+      - name: Payload
+        values: ['Empire']
+  - name: ProxyCreds
+    description: Proxy credentials ([domain\]username:password) for the staging request
+      (default, none, or other).
+    required: false
+    value: default
+    depends_on:
+      - name: Payload
+        values: ['Empire']
+  - name: Credentials
+    description: How to authenticate. CurrentToken uses the current beacon token;
+      Manual uses the Domain/Username/Password fields; CredID pulls credentials from
+      the store.
+    required: true
+    value: CurrentToken
+    strict: true
+    suggested_values:
+      - CurrentToken
+      - Manual
+      - CredID
+  - name: CredID
+    description: Credential ID from the store to authenticate with.
+    required: true
+    value: ''
+    depends_on:
+      - name: Credentials
+        values: ['CredID']
+  - name: Domain
+    description: Domain for authentication.
+    required: false
+    value: ''
+    depends_on:
+      - name: Credentials
+        values: ['Manual']
+  - name: Username
+    description: Username for authentication.
+    required: true
+    value: ''
+    depends_on:
+      - name: Credentials
+        values: ['Manual']
+  - name: Password
+    description: Password for authentication.
+    required: true
+    value: ''
+    depends_on:
+      - name: Credentials
+        values: ['Manual']
+advanced:
+  custom_generate: true
+bof:
+  x86: bof/lateral_movement/dcom_shellwindows/dcom_shellwindows.x86.o
+  x64: bof/lateral_movement/dcom_shellwindows/dcom_shellwindows.x64.o
+  entry_point: ''
+  format_string: 'ZZZZZZi'
+script_path: ''
+script_end: ''

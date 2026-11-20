@@ -1,0 +1,58 @@
+name: wmi_event_subscription
+authors:
+  - name: Yaxser
+    handle: '@Yaxser'
+    link: https://github.com/Yaxser/CobaltStrike-BOF
+description: |
+  Beacon Object File (BOF) that installs a WMI Event Subscription on a remote host
+  for fileless persistence (T1546.003). The VBScript payload executes when the event
+  fires. Runs in-process, avoiding the PowerShell/AMSI surface that
+  powershell/persistence/elevated/wmi uses. Admin is required on the target host (not
+  in the beacon). VBScript is the payload body (e.g.
+  CreateObject("WScript.Shell").Run "cmd.exe /c ...").
+
+  The BOF always runs under the beacon's current token: upstream
+  WMI-EventSub.cpp builds a COAUTHIDENTITY but never passes it to
+  IWbemLocator::ConnectServer or CoSetProxyBlanket, so explicit credential
+  options would have no effect and are not exposed.
+software: ''
+tactics: [TA0003]
+techniques: [T1546.003]
+background: false
+output_extension:
+needs_admin: false
+opsec_safe: false
+language: bof
+min_language_version: ''
+comments:
+  - https://github.com/Yaxser/CobaltStrike-BOF
+  - Pinned SHA 8a2b2f02d245d99306a2e15de9d520ef143883ff
+options:
+  - name: Architecture
+    description: Architecture of the beacon_funcs.o to use (x64 or x86).
+    required: true
+    value: x64
+    strict: true
+    suggested_values:
+      - x64
+      - x86
+  - name: Target
+    description: IP address or hostname of the remote target. The module prepends
+      "\\\\" and appends "\\ROOT\\SUBSCRIPTION" before passing the WMI namespace
+      path to the BOF.
+    required: true
+    value: ''
+  - name: VBScript
+    description: VBScript payload body to execute when the WMI event fires (e.g.
+      CreateObject("WScript.Shell").Run "cmd.exe /c whoami").
+    required: true
+    value: ''
+advanced:
+  custom_generate: true
+bof:
+  x86: bof/persistence/wmi_event_subscription/wmi_event_subscription.x86.o
+  x64: bof/persistence/wmi_event_subscription/wmi_event_subscription.x64.o
+  entry_point: ''
+  format_string: 'ZZZZZi'
+script_path: ''
+script_end: ''

@@ -1,5 +1,24 @@
-# Upstream provenance for vendored sources.
+# Upstream provenance for vendored sources under src/.
 # Each entry records the upstream repo, the commit the vendored copy matches,
-# the subdirectory in upstream, the license, and files that differ (empty = exact match).
+# the subdirectory in upstream, and files that differ (empty = exact match).
+# See README.md for the generated "Sources and licenses" table.
 
-sources: {}
+sources:
+  dcom_shellwindows:
+    repo: https://github.com/Yaxser/CobaltStrike-BOF
+    commit: 8a2b2f02d245d99306a2e15de9d520ef143883ff
+    path: DCOM Lateral Movement
+    license: none
+    author: Yaxser
+    differs:
+      - beacon.h  # imported from the same repo's WMI Lateral Movement/ to
+                  # let the DCOM source build in isolation (DCOM Lateral
+                  # Movement/ ships no beacon.h of its own)
+
+  wmi_event_subscription:
+    repo: https://github.com/Yaxser/CobaltStrike-BOF
+    commit: 8a2b2f02d245d99306a2e15de9d520ef143883ff
+    path: WMI Lateral Movement
+    license: none
+    author: Yaxser
+    differs: []

@@ -106,7 +106,7 @@ class Module:
         bof_file = module.bof.x86 if arch == "x86" else module.bof.x64
         bof_data = base64.b64encode(context.read_source_bytes(bof_file)).decode()
 
-        target = params.get("Target", "")
+        target = params.get("Target", "").strip()
 
         launcher = _resolve_payload(main_menu, params)
         if launcher is not None:

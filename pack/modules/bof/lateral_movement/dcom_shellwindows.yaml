@@ -81,6 +81,9 @@ options:
     description: Obfuscate the launcher PowerShell code (Empire payload only).
     required: false
     value: false
+    depends_on:
+      - name: Payload
+        values: ['Empire']
   - name: ObfuscateCommand
     description: The Invoke-Obfuscation command to use.
     required: false
@@ -92,19 +95,31 @@ options:
     description: Space-separated list of bypasses to prepend to the launcher.
     required: false
     value: ''
+    depends_on:
+      - name: Payload
+        values: ['Empire']
   - name: UserAgent
     description: User-agent string for the staging request (default, none, or other).
     required: false
     value: default
+    depends_on:
+      - name: Payload
+        values: ['Empire']
   - name: Proxy
     description: Proxy to use for the staging request (default, none, or other).
     required: false
     value: default
+    depends_on:
+      - name: Payload
+        values: ['Empire']
   - name: ProxyCreds
     description: Proxy credentials ([domain\]username:password) for the staging request
       (default, none, or other).
     required: false
     value: default
+    depends_on:
+      - name: Payload
+        values: ['Empire']
   - name: Credentials
     description: How to authenticate. CurrentToken uses the current beacon token;
       Manual uses the Domain/Username/Password fields; CredID pulls credentials from

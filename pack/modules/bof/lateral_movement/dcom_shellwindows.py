@@ -71,10 +71,11 @@ def _resolve_credentials(main_menu, params) -> tuple[str, str, str, int]:
     if mode == "CredID":
         cred_id = params.get("CredID", "")
         if cred_id:
-            # Read fields inside the session: SessionLocal's sessionmaker
-            # uses expire_on_commit=True (SQLAlchemy default), so `cred`
-            # would be expired and attribute access detached once the
-            # `with` block exits.
+            # Read fields inside the `with` block: a detached ORM instance
+            # can raise DetachedInstanceError for lazy attributes once the
+            # session closes. The columns here are eager-loaded so they
+            # happen to still resolve, but reading them in-scope is the
+            # safer idiom.
             with SessionLocal() as db:
                 cred = main_menu.credentialsv2.get_by_id(db, cred_id)
                 if cred is None:
@@ -86,11 +87,11 @@ def _resolve_credentials(main_menu, params) -> tuple[str, str, str, int]:
                     0,
                 )
         # cred_id is empty — Empire core's option_util rejects this at task
-        # time because CredID is required: true with depends_on == CredID.
-        # Fall through only for the pack-generation CI, which calls
-        # generate() with the raw defaults.
-        return "", "", "", 0
-    # CurrentToken, and any unknown mode (defensive): empty identity, current token.
+        # time (CredID is required: true with depends_on == CredID). The
+        # fall-through is only reached by the pack-generation CI, which
+        # calls generate() with the raw defaults; return the CurrentToken
+        # identity so the BOF would run under the beacon's token rather
+        # than attempt an authenticated DCOM call with empty creds.
     return "", "", "", 1
 
 

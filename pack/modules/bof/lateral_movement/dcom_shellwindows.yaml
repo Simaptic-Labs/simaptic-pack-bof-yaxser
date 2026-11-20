@@ -45,7 +45,7 @@ options:
       - Manual
   - name: Listener
     description: Listener to generate the Empire launcher from.
-    required: false
+    required: true
     value: ''
     depends_on:
       - name: Payload

@@ -100,14 +100,13 @@ class Module:
 
         launcher = _resolve_payload(main_menu, params)
         if launcher is not None:
-            language = params.get("Language", "powershell")
-            if language == "powershell":
-                first, _, rest = launcher.partition(" ")
-                command = POWERSHELL_DIR + first
-                parameters = rest
-            else:
-                command = launcher
-                parameters = ""
+            # Empire payload: split the PowerShell launcher into executable +
+            # args for DCOM ShellExecute. The yaml restricts Language to
+            # powershell since a csharp/ironpython launcher blob is not a
+            # shell command and DCOM has no way to run one.
+            first, _, rest = launcher.partition(" ")
+            command = POWERSHELL_DIR + first
+            parameters = rest
         else:
             command = params.get("Command", "")
             parameters = params.get("Parameters", "")

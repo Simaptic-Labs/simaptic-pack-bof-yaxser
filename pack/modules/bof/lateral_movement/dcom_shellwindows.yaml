@@ -51,20 +51,20 @@ options:
       - name: Payload
         values: ['Empire']
   - name: Language
-    description: Language of the stager to generate (Empire payload only).
+    description: Language of the stager to generate. PowerShell only; the BOF
+      reaches the remote via DCOM ShellExecute, which cannot run a csharp or
+      ironpython launcher blob.
     required: false
     value: powershell
     strict: true
     suggested_values:
       - powershell
-      - csharp
-      - ironpython
     depends_on:
       - name: Payload
         values: ['Empire']
   - name: Command
     description: Command to execute on the remote host (e.g. cmd.exe).
-    required: false
+    required: true
     value: ''
     depends_on:
       - name: Payload
@@ -74,6 +74,9 @@ options:
       for none.
     required: false
     value: ''
+    depends_on:
+      - name: Payload
+        values: ['Manual']
   - name: Obfuscate
     description: Obfuscate the launcher PowerShell code (Empire payload only).
     required: false
@@ -115,7 +118,7 @@ options:
       - CredID
   - name: CredID
     description: Credential ID from the store to authenticate with.
-    required: false
+    required: true
     value: ''
     depends_on:
       - name: Credentials
@@ -129,14 +132,14 @@ options:
         values: ['Manual']
   - name: Username
     description: Username for authentication.
-    required: false
+    required: true
     value: ''
     depends_on:
       - name: Credentials
         values: ['Manual']
   - name: Password
     description: Password for authentication.
-    required: false
+    required: true
     value: ''
     depends_on:
       - name: Credentials

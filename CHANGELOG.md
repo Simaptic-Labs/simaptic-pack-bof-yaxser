@@ -7,6 +7,14 @@ option, major for a removed or renamed module or a removed option.
 
 ## [Unreleased]
 
+## [1.0.1]
+
+### Changed
+
+- Depends on the `csharp-core` pack (`>=1.1.0`), which ships the RunCOFF loader
+  the .NET agent runs BOF tasks through. 1.0.0 did not declare it, so installing
+  it without `csharp-core` left its BOFs failing on .NET agents.
+
 ## [1.0.0]
 
 ### Added

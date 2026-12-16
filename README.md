@@ -1,4 +1,4 @@
-# empire-pack-bof-yaxser
+# simaptic-pack-bof-yaxser
 
 Yaxser BOF modules (CobaltStrike-BOF)
 

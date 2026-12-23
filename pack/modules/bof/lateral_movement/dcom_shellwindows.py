@@ -4,11 +4,11 @@
 
 import base64
 
-from empire.server.core.db.base import SessionLocal
-from empire.server.core.exceptions import ModuleValidationException
-from empire.server.core.module_context import ModuleContext
-from empire.server.core.module_models import ModuleResult
-from empire.server.utils.bof_packer import process_arguments
+from simaptic.server.core.db.base import SessionLocal
+from simaptic.server.core.exceptions import ModuleValidationException
+from simaptic.server.core.module_context import ModuleContext
+from simaptic.server.core.module_models import ModuleResult
+from simaptic.server.utils.bof_packer import process_arguments
 
 # System PowerShell directory (single trailing backslash). Prefixed onto a
 # launcher string that begins with "powershell", matching invoke_wmi. Not a raw
@@ -133,7 +133,7 @@ class Module:
         output = main_menu.modulesv2.format_bof_output(
             bof_data_b64=bof_data,
             hex_data=hex_data,
-            agent_language=context.agent_language,
+            beacon_language=context.beacon_language,
             obfuscate=context.obfuscate,
             entry_point=module.bof.entry_point or "go",
         )

@@ -4,9 +4,9 @@
 
 import base64
 
-from empire.server.core.module_context import ModuleContext
-from empire.server.core.module_models import ModuleResult
-from empire.server.utils.bof_packer import process_arguments
+from simaptic.server.core.module_context import ModuleContext
+from simaptic.server.core.module_models import ModuleResult
+from simaptic.server.utils.bof_packer import process_arguments
 
 
 class Module:
@@ -45,7 +45,7 @@ class Module:
         output = context.main_menu.modulesv2.format_bof_output(
             bof_data_b64=bof_data,
             hex_data=hex_data,
-            agent_language=context.agent_language,
+            beacon_language=context.beacon_language,
             obfuscate=context.obfuscate,
             entry_point=module.bof.entry_point or "go",
         )
